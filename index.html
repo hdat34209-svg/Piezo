@@ -23,14 +23,14 @@
 <script>
 const R1 = 1000000, R2 = 100000;
 const R3 = 100000, R4 = 10000;
-const CAP = 101100;            
+const CAP = 0.1011;            
 const URL_GAS = "https://script.google.com/macros/s/AKfycbzmUZUH1RODCYgB22azMFiUR9JVcK30f42OA5e81B2hbAQu5Hym6_hAS4x4an1TILCx/exec";   
 const HANG = [
   ["v4", "Điện áp thực ở GPIO4 (mV)"],
   ["v5", "Điện áp thực ở GPIO5 (mV)"],
   ["vtong", "Tổng điện áp (mV)"],
   ["tms", "Thời gian mạch (ms)"],
-  ["e", "Năng lượng trong tụ (mJ)"],
+  ["e", "Năng lượng trong tụ (J)"],
   ["vmax", "Điện áp lớn nhất (mV)"],
   ["n", "Số mẫu nhận được"]
 ];
@@ -48,7 +48,7 @@ function xuLy(dong) {
 
   const v4 = mv4 / 1000 * (R1 + R2) / R2;         
   const v5 = mv5 / 1000 * (R3 + R4) / R4;          
-  const E = 0.5 * CAP * 1e-6 * v4 * v4 * 1000;     
+  const E = 0.5 * CAP * v4 * v4; 
   vmax = Math.max(vmax, v4);
   dsLog = [...dsLog, dong].slice(-20);
 
