@@ -21,46 +21,44 @@
 <pre id="log"></pre>
 
 <script>
-// ===== HỆ SỐ =====
-const R1 = 1e6, R2 = 1e5;      // phân áp GPIO4 (Ω)
-const R3 = 1e5, R4 = 1e4;      // phân áp GPIO5 (Ω)
-const CAP = 101100;            // tổng C1+C2+C3 (µF)
-const URL_GAS = "https://script.google.com/macros/s/AKfycbzmUZUH1RODCYgB22azMFiUR9JVcK30f42OA5e81B2hbAQu5Hym6_hAS4x4an1TILCx/exec";   // link kết thúc bằng /exec
-
-// ===== BẢNG HIỂN THỊ (hiện sẵn dấu "-" khi chưa kết nối) =====
+const R1 = 1e6, R2 = 1e5;
+const R3 = 1e5, R4 = 1e4;
+const CAP = 101100;            
+const URL_GAS = "DAN_LINK_WEB_APP_VAO_DAY";   
 const HANG = [
-  ["adc4", "Điện áp chân ADC GPIO4 (mV)"], ["adc5", "Điện áp chân ADC GPIO5 (mV)"],
-  ["v4", "Điện áp BUS DC+ (V)"],           ["v5", "Điện áp AUX (V)"],
-  ["tms", "Thời gian mạch (ms)"],          ["e", "Năng lượng trong tụ (mJ)"],
-  ["vmax", "Điện áp BUS lớn nhất (V)"],    ["emax", "Năng lượng lớn nhất (mJ)"],
+  ["v4", "Điện áp thực ở GPIO4 (mV)"],
+  ["v5", "Điện áp thực ở GPIO5 (mV)"],
+  ["vtong", "Tổng điện áp (mV)"],
+  ["tms", "Thời gian mạch (ms)"],
+  ["e", "Năng lượng trong tụ (mJ)"],
+  ["vmax", "Điện áp lớn nhất (mV)"],
   ["n", "Số mẫu nhận được"]
 ];
 document.getElementById("bang").innerHTML =
   HANG.map(([k, ten]) => `<tr><td>${ten}</td><td id="${k}">-</td></tr>`).join("");
 
-// ===== XỬ LÝ DỮ LIỆU =====
-const D = {};                  // toàn bộ dữ liệu hiện tại (vừa hiển thị, vừa gửi đi)
-let vmax = 0, emax = 0, n = 0, dsLog = [];
+const D = {};                 
+let vmax = 0, n = 0, dsLog = [];
 
 function xuLy(dong) {
   dong = dong.trim();
-  const p = dong.split(",");                       // DATA,thời_gian,mV_GPIO4,mV_GPIO5
+  const p = dong.split(",");                       
   const mv4 = +p[2], mv5 = +p[3];
   if (p[0] !== "DATA" || isNaN(mv4) || isNaN(mv5)) return;
 
-  const v4 = mv4 / 1000 * (R1 + R2) / R2;
-  const v5 = mv5 / 1000 * (R3 + R4) / R4;
-  const E = 0.5 * CAP * 1e-6 * v4 * v4;            // Joule
+  const v4 = mv4 / 1000 * (R1 + R2) / R2;         
+  const v5 = mv5 / 1000 * (R3 + R4) / R4;          
+  const E = 0.5 * CAP * 1e-6 * v4 * v4 * 1000;     
   vmax = Math.max(vmax, v4);
-  emax = Math.max(emax, E * 1000);
   dsLog = [...dsLog, dong].slice(-20);
 
   Object.assign(D, {
-    adc4: mv4.toFixed(1), adc5: mv5.toFixed(1),
-    v4: v4.toFixed(3),    v5: v5.toFixed(3),
+    v4: (v4 * 1000).toFixed(0),
+    v5: (v5 * 1000).toFixed(0),
+    vtong: ((v4 + v5) * 1000).toFixed(0),
     tms: p[1],
-    e: (E * 1000).toFixed(4), eu: (E * 1e6).toFixed(1),
-    vmax: vmax.toFixed(3),    emax: emax.toFixed(4),
+    e: E.toFixed(4),
+    vmax: (vmax * 1000).toFixed(0),
     n: ++n,
     log: dsLog.join("\n")
   });
@@ -70,7 +68,6 @@ function xuLy(dong) {
   }
 }
 
-// ===== KẾT NỐI SERIAL =====
 const nut = document.getElementById("nut");
 nut.onclick = async () => {
   if (!navigator.serial) return alert("Hãy dùng Chrome hoặc Edge.");
@@ -93,7 +90,6 @@ nut.onclick = async () => {
   nut.textContent = "Kết nối ESP32-S3";
 };
 
-// ===== GỬI LÊN GOOGLE APPS SCRIPT (mỗi 2 giây) =====
 setInterval(() => {
   if (!n) return;
   fetch(URL_GAS, {
